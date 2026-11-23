@@ -4,6 +4,8 @@ Send SMS, manage campaigns, build USSD menus, distribute airtime, and send Whats
 
 Version 1.3.0 adds bearer-token support and the campaign, USSD, airtime, and WhatsApp methods below. Existing API-key SMS and account methods remain available.
 
+Version 2.0.0 requires an explicit Sender ID for every SMS send. There is no automatic GALATEX fallback.
+
 ## Installation
 
 ```bash
@@ -18,7 +20,7 @@ To test this checkout before publishing:
 npm ci
 npm test
 npm pack
-# Install the generated galatext-api-1.3.0.tgz in your application.
+# Install the generated galatext-api-2.0.0.tgz in your application.
 ```
 
 ### ES modules
@@ -43,7 +45,7 @@ const client = new Galatext(process.env.GALATEXT_API_KEY);
 After version 1.3.0 is published, the UMD bundle is available from the package CDN:
 
 ```html
-<script src="https://unpkg.com/galatext-api@1.3.0/dist/galatext.umd.min.js"></script>
+<script src="https://unpkg.com/galatext-api@2.0.0/dist/galatext.umd.min.js"></script>
 <script>
   // Use a token obtained through your application's authenticated session.
   const client = new Galatext.Galatext(null, { accessToken: sessionAccessToken });
@@ -92,7 +94,7 @@ const sent = await client.sms.list(0, 20);
 
 `send` and `bulk` call `/sms/send-api` with `recipients: string[]`. Legacy `{ phoneNumber }` recipient inputs are converted to strings. Direct requests support up to 1,000 recipients and send the same text to each number.
 
-The default `senderId` is `GALATEX`, limited to ten sent messages per account. Use your approved sender ID for ongoing sends. SMS credit usage depends on message length and encoding.
+Every SMS requires an explicitly supplied Sender ID approved for your account. Apply for your own Sender ID before sending. Shared `GALATEX` access is disabled by default and can only be granted or revoked by a Galatext administrator. SMS credit usage depends on message length and encoding.
 
 Both methods accept a fourth argument `{ scheduledAt }` containing a future ISO timestamp. For editable drafts, cancellation, and campaign reports, use `campaigns`.
 

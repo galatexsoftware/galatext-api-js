@@ -26,7 +26,7 @@ test('preserves API-key SMS calls and normalizes legacy recipients', async () =>
   await sdk.sms.send(' 254712345678 ', 'Hello', 'BRAND', {
     scheduledAt: '2030-01-01T12:00:00Z',
   });
-  await sdk.sms.bulk([{ phoneNumber: ' 254798765432 ' }], 'Hello');
+  await sdk.sms.bulk([{ phoneNumber: ' 254798765432 ' }], 'Hello', 'BRAND');
   assert.equal(calls[0].url.href, 'http://localhost:3030/api/sms/send-api');
   assert.deepEqual(JSON.parse(calls[0].body), {
     recipients: ['254712345678'],
@@ -369,7 +369,7 @@ test('returns business-level and partial failures unchanged on HTTP 200', async 
   };
   capture(response);
   assert.deepEqual(
-    await client().sms.bulk(['254712345678'], 'Hello'),
+    await client().sms.bulk(['254712345678'], 'Hello', 'BRAND'),
     response,
   );
 });
@@ -416,3 +416,10 @@ test('normalizes transport failures and aborts requests at the configured timeou
     code: 'TIMEOUT',
   });
 });
+
+ test('requires an explicit Sender ID and never silently selects GALATEX', () => {
+   const calls = capture();
+   assert.throws(() => client().sms.send('254712345678', 'Hello'), { code: 'MISSING_SENDER_ID' });
+   assert.throws(() => client().sms.bulk(['254712345678'], 'Hello', ' '), { code: 'MISSING_SENDER_ID' });
+   assert.equal(calls.length, 0);
+ });

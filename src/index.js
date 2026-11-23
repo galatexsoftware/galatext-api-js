@@ -29,6 +29,13 @@ function toRecipient(value) {
   );
 }
 
+function toSenderId(value) {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new GalatextError('An approved Sender ID is required. Apply for your own Sender ID before sending SMS.', 0, 'MISSING_SENDER_ID');
+  }
+  return value.trim();
+}
+
 function toRecipientList(recipients) {
   const list = Array.isArray(recipients) ? recipients : [recipients];
   if (list.length === 0) {
@@ -162,14 +169,14 @@ class Galatext {
      * Send one SMS.
      * @param {string} phoneNumber
      * @param {string} message
-     * @param {string} [senderId]
+     * @param {string} senderId An approved Sender ID for this account
      * @param {{ scheduledAt?: string }} [options] ISO date to schedule delivery
      */
-    send: (phoneNumber, message, senderId = 'GALATEX', options = {}) =>
+    send: (phoneNumber, message, senderId, options = {}) =>
       this._request('POST', '/sms/send-api', {
         recipients: [toRecipient(phoneNumber)],
         message,
-        senderId,
+        senderId: toSenderId(senderId),
         ...(options.scheduledAt ? { scheduledAt: options.scheduledAt } : {}),
       }),
 
@@ -177,14 +184,14 @@ class Galatext {
      * Send the same message to many recipients.
      * @param {(string|{phoneNumber: string})[]} recipients
      * @param {string} message
-     * @param {string} [senderId]
+     * @param {string} senderId An approved Sender ID for this account
      * @param {{ scheduledAt?: string }} [options]
      */
-    bulk: (recipients, message, senderId = 'GALATEX', options = {}) =>
+    bulk: (recipients, message, senderId, options = {}) =>
       this._request('POST', '/sms/send-api', {
         recipients: toRecipientList(recipients),
         message,
-        senderId,
+        senderId: toSenderId(senderId),
         ...(options.scheduledAt ? { scheduledAt: options.scheduledAt } : {}),
       }),
 
